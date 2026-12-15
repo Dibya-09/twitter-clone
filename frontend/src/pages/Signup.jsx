@@ -1,4 +1,5 @@
-import { useState } from "react";
+ import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 export default function Signup() {
@@ -9,20 +10,18 @@ export default function Signup() {
     password: "",
   });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
-  // runs on every keystroke: updates only the field being typed in
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // stop the browser reloading the page
+    e.preventDefault();
     setError("");
-    setSuccess("");
     try {
       await axios.post("/api/auth/signup", form);
-      setSuccess("Account created! Login comes next.");
+      navigate("/login");
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong");
     }
@@ -39,7 +38,9 @@ export default function Signup() {
         <button type="submit">Sign up</button>
       </form>
       {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      <p>
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
     </div>
   );
 }

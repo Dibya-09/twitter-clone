@@ -2,6 +2,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
+import protect from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
@@ -51,5 +52,10 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ error: "Something went wrong" });
   }
 });
+
+router.get("/me", protect, (req, res) => {
+  res.json({ id: req.user._id, username: req.user.username, email: req.user.email });
+});
+
 
 export default router;

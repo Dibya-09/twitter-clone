@@ -5,7 +5,6 @@ import protect from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// create a post (must be logged in)
 router.post("/", protect, async (req, res) => {
   const { text } = req.body ?? {};
 
@@ -25,7 +24,6 @@ router.post("/", protect, async (req, res) => {
   }
 });
 
-// read the feed (newest first)
 router.get("/", protect, async (req, res) => {
   try {
     const posts = await Post.find()
@@ -39,7 +37,6 @@ router.get("/", protect, async (req, res) => {
   }
 });
 
-// like or unlike a post (toggle)
 router.post("/:id/like", protect, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ error: "Invalid post id" });
@@ -53,8 +50,8 @@ router.post("/:id/like", protect, async (req, res) => {
 
     const alreadyLiked = post.likes.some((id) => id.equals(req.user._id));
     const update = alreadyLiked
-      ? { $pull: { likes: req.user._id } }       // remove my like
-      : { $addToSet: { likes: req.user._id } };  // add my like (never twice)
+      ? { $pull: { likes: req.user._id } }
+      : { $addToSet: { likes: req.user._id } };
 
     const updated = await Post.findByIdAndUpdate(post._id, update, { new: true });
     res.json({ liked: !alreadyLiked, likeCount: updated.likes.length });
@@ -64,7 +61,6 @@ router.post("/:id/like", protect, async (req, res) => {
   }
 });
 
-// delete my own post
 router.delete("/:id", protect, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ error: "Invalid post id" });
